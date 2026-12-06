@@ -11,7 +11,7 @@
 
 模型被要求按 `[2] 原样摘的句子` 的格式回复。`quotegate.check()` 只留下真的出现在第 2 段资料里、而且单独拿出来也不会被看错的句子，其余的都删掉并写明原因。不用第二个模型，不联网，没有依赖：纯字符串处理，每次结果都一样。
 
-它是从[马莫百科公众号机器人](https://github.com/Waldo0926/mumguide-wechat-bot)里抽出来的。那个机器人给 Monash 的学生和家长回答签证、选课、考试的问题，多编一步比不回答更糟。
+它是从[马莫百科公众号机器人](https://github.com/Waldo0926/wechat-bot)里抽出来的。那个机器人给 Monash 的学生和家长回答签证、选课、考试的问题，多编一步比不回答更糟。
 
 ## 为什么不让模型自己写、再附上出处？
 
@@ -90,7 +90,7 @@ result.dropped   # [Dropped(passage=1, quote="此流程需要附上证明材料�
 
 ## 数字
 
-来自原来那个机器人的评测（[docs/EVAL.md](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/docs/EVAL.md)，50 题，2026-10-25，Groq 免费的 `qwen/qwen3.8-27b`）：
+来自原来那个机器人的评测（[docs/EVAL.md](https://github.com/Waldo0926/wechat-bot/blob/main/docs/EVAL.md)，50 题，2026-10-25，Groq 免费的 `qwen/qwen3.8-27b`）：
 
 | | 只用规则 | 规则 + 只许摘原句的模型 |
 | --- | --- | --- |

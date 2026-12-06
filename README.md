@@ -11,7 +11,7 @@ Let a language model answer only with sentences copied from your passages, and c
 
 The model is told to reply with lines like `[2] a sentence, copied`. `quotegate.check()` keeps a line only when the sentence is really in passage 2 and still reads right on its own. Everything else is dropped with a reason. No second model, no network, no dependencies: plain string work that gives the same answer every time.
 
-It was pulled out of the [马莫百科 WeChat bot](https://github.com/Waldo0926/mumguide-wechat-bot), which answers visa, enrolment and exam questions for Monash University students and parents, where a confident extra step is worse than no answer.
+It was pulled out of the [马莫百科 WeChat bot](https://github.com/Waldo0926/wechat-bot), which answers visa, enrolment and exam questions for Monash University students and parents, where a confident extra step is worse than no answer.
 
 ## Why not let the model write and cite?
 
@@ -91,7 +91,7 @@ When `result.status` isn't `"ok"`, send nothing from the model: `"unsure"` (it s
 
 ## Numbers
 
-From the bot's evaluation ([docs/EVAL.md](https://github.com/Waldo0926/mumguide-wechat-bot/blob/main/docs/EVAL.md), 50 questions, 2026-10-25, Groq's free `qwen/qwen3.8-27b`):
+From the bot's evaluation ([docs/EVAL.md](https://github.com/Waldo0926/wechat-bot/blob/main/docs/EVAL.md), 50 questions, 2026-10-25, Groq's free `qwen/qwen3.8-27b`):
 
 | | Rules only | Rules + quote-only model |
 | --- | --- | --- |
