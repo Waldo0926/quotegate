@@ -31,9 +31,9 @@ _LIST_ITEM = re.compile(r"^\s*(?:[·•\-*#✓✔｜|]|\d{1,2}[.、)）｜|])\s*
 # Match real calendar years (20xx), not unit/degree codes (FIT2004), file sizes (2000 KB), or amounts (RM2000).
 _YEAR = re.compile(
     r"(?<![A-Za-z0-9$￥€£])(20\d\d)(?!\d|\s*(?:KB|MB|GB|TB|kB|字节|字|元|令吉|马币|澳元|美元|人|名|个|份|小时|分钟|米|公里|%|RM|MYR|AUD|USD))",
-    re.I,
+    re.IGNORECASE,
 )
-_ACT_YEAR = re.compile(r"《[^》]*20\d\d[^》]*法》|\bAct\s+20\d\d\b", re.I)
+_ACT_YEAR = re.compile(r"《[^》]*20\d\d[^》]*法》|\bAct\s+20\d\d\b", re.IGNORECASE)
 _ONGOING_YEAR = re.compile(
     r"20\d\d\s*年(?:\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?)?\s*(?:或之后|及以后|以后|以来)"
     r"|20\d\d\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日起"
