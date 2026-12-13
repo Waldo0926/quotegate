@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 - 2026-12-13
+
+Ported general quote-verification fixes from `Waldo0926/wechat-bot` (`wxbot/rag.py`):
+
+- Allow Chinese words starting with `其` such as `其他`, `其余`, and `其中` without tripping the `leans_back` check.
+- Allow standalone sentences or clauses ending with a semicolon (`；` / `;`) while keeping trailing conjunction checks (`；并且`, `；而且`, etc.).
+- Ignore `?` inside `http://` / `https://` URL query strings during sentence boundary detection and question filtering.
+- Exclude unit codes (e.g. `FIT2004`), amounts (`RM2000`), file sizes (`2000 KB`), statute titles (`Act 2012`), and ongoing rules (`2018年1月1日或之后`) from the past-year filter.
+
 ## 0.1.0 - 2026-10-26
 
 First release, pulled out of the 马莫百科 WeChat bot's `wxbot/rag.py`.
