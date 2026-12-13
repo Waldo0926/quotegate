@@ -28,15 +28,26 @@ _TRAILING_CITE = re.compile(r"\s*[\[【]\d{1,3}[\]】]$")
 _QUOTE_MARKS = "「」『』“”\"'《》‘’ "
 _FAQ_PREFIX = re.compile(r"^(?:答|问|A|Q)\s*[:：]\s*")
 _LIST_ITEM = re.compile(r"^\s*(?:[·•\-*#✓✔｜|]|\d{1,2}[.、)）｜|])\s*")
-_YEAR = re.compile(r"(?<!\d)(20\d\d)(?!\d)")
+# Match real calendar years (20xx), not unit/degree codes (FIT2004), file sizes (2000 KB), or amounts (RM2000).
+_YEAR = re.compile(
+    r"(?<![A-Za-z0-9$￥€£])(20\d\d)(?!\d|\s*(?:KB|MB|GB|TB|kB|字节|字|元|令吉|马币|澳元|美元|人|名|个|份|小时|分钟|米|公里|%|RM|MYR|AUD|USD))",
+    re.I,
+)
+_ACT_YEAR = re.compile(r"《[^》]*20\d\d[^》]*法》|\bAct\s+20\d\d\b", re.I)
+_ONGOING_YEAR = re.compile(
+    r"20\d\d\s*年(?:\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?)?\s*(?:或之后|及以后|以后|以来)"
+    r"|20\d\d\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日起"
+    r"|20\d\d\s*年\s*入学(?:起|前|后|生)?"
+)
 
 # A sentence that starts like this leans on the one before it, or answers a question that isn't shown.
-LEANS_BACK_ZH = (r"此|该|上述|以上|这|那些|那么|其|它|如果这|如果不|不[，,。]|否[，,]|是的?[，,]|可以[，,]|不可以|不能[，,]"
+LEANS_BACK_ZH = (r"此|该|上述|以上|这|那些|那么|其(?!他|余|中)|它|如果这|如果不|不[，,。]|否[，,]|是的?[，,]|可以[，,]|不可以|不能[，,]"
                  r"|对[，,]|没错|同样|另外|此外|但|然而|因此|所以|并且|而且|或者")
 LEANS_BACK_EN = (r"(?:This|That|These|Those|It|They|Such|However|But|Therefore|So|Also|Otherwise|Then"
                  r"|If not|If so|No|Yes)\b")
-# A sentence that ends like this goes on in what isn't shown.
-LEANS_ON_ZH = r"[:：，,、；;]|并且|而且|或者|以及|或|和|及"
+# A sentence that ends like this goes on in what isn't shown. Plain Chinese semicolons (；) close
+# standalone list/clause items, while "；并且" / "；而且" are still caught by the conjunctions.
+LEANS_ON_ZH = r"[:：，,、]|并且|而且|或者|以及|或|和|及"
 LEANS_ON_EN = r"\b(?:and|or|but|including|such as)"
 
 
@@ -126,10 +137,22 @@ def _squash(text: str) -> str:
     return re.sub(r"\s+", "", text)
 
 
+def _is_url_qmark(text: str, i: int) -> bool:
+    """True when text[i] is a '?' inside an http(s) URL query string, not a sentence terminator."""
+    if text[i] != "?":
+        return False
+    start = i
+    while start > 0 and not text[start - 1].isspace() and text[start - 1] not in "：:，,。！？（）()【】[]「」<>\"'":
+        start -= 1
+    return text[start:i].lower().startswith(("http://", "https://")) or "://" in text[max(0, start - 8):i]
+
+
 def _ends_at(text: str, i: int) -> bool:
     """Whether text[i] ends a sentence. A latin full stop counts only before whitespace or the end, so
-    "4.0", "e.g" inside a word and URLs don't."""
+    "4.0", "e.g" inside a word and URLs don't; '?' inside a URL query string doesn't either."""
     c = text[i]
+    if c == "?" and _is_url_qmark(text, i):
+        return False
     if c in "。！？!?":
         return True
     return c == "." and (i + 1 == len(text) or text[i + 1].isspace())
@@ -210,7 +233,7 @@ def judge(n: int, quote: str, passages: Sequence[Passage], rules: Rules | None =
     opens_answer = p.qa and bool(_FAQ_PREFIX.match(whole))
     if (rules._back and rules._back.match(bare) and not opens_answer) or (rules._on and rules._on.search(bare)):
         return drop("needs context")
-    if bare.endswith(("？", "?")):
+    if bare.endswith(("？", "?")) and not _is_url_qmark(bare, len(bare) - 1):
         return drop("a question")
     header = _list_header(p.text, span[0])
     if header is not None and header.endswith((":", "：")):
@@ -219,8 +242,9 @@ def judge(n: int, quote: str, passages: Sequence[Passage], rules: Rules | None =
     if " | " in bare or "\t" in p.text[span[0]:span[1]]:
         return drop("table row")
     # A date or rule from a past year is no answer now. One that runs into this year or later still holds.
+    # Keep ongoing rules ("2018年1月1日或之后") and statute names ("Act 2012") out of the past-year filter.
     year = time.localtime().tm_year if rules.current_year is None else rules.current_year
-    years = [int(y) for y in _YEAR.findall(bare)]
+    years = [int(y) for y in _YEAR.findall(_ONGOING_YEAR.sub("", _ACT_YEAR.sub("", bare)))]
     if year and years and max(years) < year:
         return drop("past year")
     for extra in rules.checks:

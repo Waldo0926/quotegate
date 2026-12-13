@@ -153,3 +153,26 @@ def test_the_chinese_readme_example():
     result = check("[1] 截止日期后两个工作日内在网上申请\n[1] 此流程需要附上证明材料", passages)
     assert result.kept == [Quote(1, "截止日期后两个工作日内在网上申请。", 5, 22)]
     assert result.dropped == [Dropped(1, "此流程需要附上证明材料。", "needs context")]
+
+
+def test_qita_semicolon_url_query_and_non_past_year_fixes():
+    ps = [
+        Passage("其他同学可以先通过线上表单提交。\n详情请访问 https://example.org/apply?form=1&lang=zh\n分号结尾不算未完句；"),
+        Passage("FIT2004 和 RM2000 费用，以及 2000 KB 上传限制按 Education Act 2012 和 2018年1月1日或之后的规定执行。"),
+    ]
+    r = check(
+        "[1] 其他同学可以先通过线上表单提交\n"
+        "[1] 详情请访问 https://example.org/apply?form=1&lang=zh\n"
+        "[1] 分号结尾不算未完句；\n"
+        "[2] FIT2004 和 RM2000 费用",
+        ps,
+        R2026,
+    )
+    assert r.ok
+    assert [q.text for q in r.kept] == [
+        "其他同学可以先通过线上表单提交。",
+        "详情请访问 https://example.org/apply?form=1&lang=zh",
+        "分号结尾不算未完句；",
+        "FIT2004 和 RM2000 费用，以及 2000 KB 上传限制按 Education Act 2012 和 2018年1月1日或之后的规定执行。",
+    ]
+    assert check("[1] 详情请访问 https://example.org/apply?", [Passage("详情请访问 https://example.org/apply?")]).ok
