@@ -111,11 +111,13 @@ The check itself takes about 0.3 ms for a reply of four quotes against five 500-
 ## Development
 
 ```sh
-uv venv && uv pip install -e . pytest ruff
-.venv/bin/pytest -q && .venv/bin/ruff check .
+uv venv && uv pip install -e . pytest hypothesis ruff mypy==2.4.1
+.venv/bin/pytest -q && .venv/bin/ruff check . && .venv/bin/mypy
+.venv/bin/python scripts/mutation_check.py
+.venv/bin/python scripts/benchmark_adversarial.py
 ```
 
-Releases: bump `__version__` in `src/quotegate/__init__.py`, add a `CHANGELOG.md` section, merge, then push a `v<version>` tag. `release.yml` checks the tag against the version, runs the tests and publishes to PyPI with Trusted Publishing.
+Releases: bump `__version__` in `src/quotegate/__init__.py`, add a `CHANGELOG.md` section, merge, then push a `v<version>` tag. `release.yml` checks the tag against the version, runs the tests, verifies reproducible wheel/sdist builds under `SOURCE_DATE_EPOCH`, and publishes to PyPI with Trusted Publishing and build attestations.
 
 ## License
 

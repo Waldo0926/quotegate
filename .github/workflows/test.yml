@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
       - run: uv venv --python ${{ matrix.python }}
-      - run: uv pip install -e . pytest ruff mypy==2.4.1
+      - run: uv pip install -e . pytest hypothesis ruff mypy==2.4.1
       - run: uv run --no-sync pytest -q
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync mypy
@@ -31,8 +31,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
-      - run: uv build
+      - name: Build reproducibly and verify artifacts
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/quotegate/__init__.py)
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          uv build
+          uv run --no-project scripts/check_dist.py dist "$version" --verify-reproducible
       - name: Install the wheel in a clean venv and run the README example
         run: |
           uv venv /tmp/clean
