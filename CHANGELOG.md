@@ -3,6 +3,7 @@
 ## Unreleased
 
 - CI runs `mypy --strict` on `src/` on every push and pull request. One missing type argument (`re.Match[str]`) fixed, no change in behaviour.
+- Added Hypothesis property-based tests (`tests/test_properties.py`), boundary tests, an offline adversarial grounding and micro-latency benchmark (`scripts/benchmark_adversarial.py`, `tests/test_adversarial.py`), AST mutation check script (`scripts/mutation_check.py`), reproducible build verification (`scripts/check_dist.py` with `SOURCE_DATE_EPOCH`), and PyPI build attestations in `.github/workflows/release.yml`.
 
 ## 0.2.0 - 2026-12-13
 

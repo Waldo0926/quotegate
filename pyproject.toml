@@ -25,6 +25,9 @@ classifiers = [
 Source = "https://github.com/Waldo0926/quotegate"
 Changelog = "https://github.com/Waldo0926/quotegate/blob/main/CHANGELOG.md"
 
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6.100", "ruff", "mypy==2.4.1"]
+
 [tool.hatch.version]
 path = "src/quotegate/__init__.py"
 

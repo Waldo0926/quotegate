@@ -49,8 +49,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
-      - run: uv build
+      - name: Build reproducibly and verify dist
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          uv build
+          uv run --no-project scripts/check_dist.py dist "${{ needs.check.outputs.version }}" --verify-reproducible
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: dist
@@ -70,6 +76,8 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33  # release/v1
+        with:
+          attestations: true
 
   github-release:
     needs: [check, publish]
@@ -87,5 +95,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
         run: |
+          uv run --no-project scripts/check_dist.py dist "$VERSION" --write-checksums dist/SHA256SUMS.txt
           awk -v v="$VERSION" '$0 ~ "^## "v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
-          gh release create "v$VERSION" dist/* --title "quotegate $VERSION" --notes-file notes.md
+          gh release create "v$VERSION" dist/* --title "quotegate $VERSION" --notes-file notes.md --verify-tag

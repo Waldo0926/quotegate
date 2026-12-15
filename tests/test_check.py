@@ -176,3 +176,34 @@ def test_qita_semicolon_url_query_and_non_past_year_fixes():
         "FIT2004 和 RM2000 费用，以及 2000 KB 上传限制按 Education Act 2012 和 2018年1月1日或之后的规定执行。",
     ]
     assert check("[1] 详情请访问 https://example.org/apply?", [Passage("详情请访问 https://example.org/apply?")]).ok
+    # Short quote ending before the URL '?' must still expand across the query string.
+    url_p = Passage("详情请访问 https://example.org/apply?form=1&lang=zh。")
+    assert check("[1] 详情请访问 https://example.org", [url_p]).kept[0].text == "详情请访问 https://example.org/apply?form=1&lang=zh。"
+    # Long domain before '?' (> 8 chars before '?') still keeps query string intact.
+    long_url_p = Passage("请看 https://subdomain.example.org/very/long/path?token=abc 继续填写。")
+    assert check("[1] 请看 https://subdomain", [long_url_p]).kept[0].text == "请看 https://subdomain.example.org/very/long/path?token=abc 继续填写。"
+
+
+def test_boundary_conditions_max_chars_soft_breaks_and_lists():
+    # Exact max_chars boundary: 180 chars is kept, 181 chars is dropped as too long.
+    exact = "甲" * 180
+    over = "乙" * 181
+    assert check(f"[1] {exact[:10]}", [Passage(exact)], Rules(max_chars=180)).ok
+    assert reasons(check(f"[1] {over[:10]}", [Passage(over)], Rules(max_chars=180))) == ["too long"]
+
+    # soft_breaks=True must break after a sentence terminator or blank line, not merge across it.
+    sb = Passage("第一句结束了。\n第二句在这里。\n\n第三句在这里。", soft_breaks=True)
+    assert check("[1] 第一句结束了", [sb]).kept[0].text == "第一句结束了。"
+    assert check("[1] 第二句在这里", [sb]).kept[0].text == "第二句在这里。"
+
+    # List item at offset 0 (no preceding newline) without a colon header is still allowed.
+    top_list = Passage("- 第一条完整规定在这里。")
+    assert check("[1] 第一条完整规定在这里", [top_list]).kept[0].text == "第一条完整规定在这里。"
+
+    # Tab-delimited table rows are dropped, and exact unsure_max_chars boundary holds.
+    tab_p = Passage("ColA\tColB\nOct\tJan 6")
+    assert reasons(check("[1] Oct\tJan 6", [tab_p])) == ["table row"]
+    exact_unsure = "不确定" + "。" * 57
+    assert len(exact_unsure) == 60
+    assert check(exact_unsure, ["第 1 段资料的原文。"]).status == "unsure"
+    assert check("不确定" + "。" * 58, ["第 1 段资料的原文。"]).status == "uncited"

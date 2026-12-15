@@ -110,11 +110,13 @@ result.dropped   # [Dropped(passage=1, quote="此流程需要附上证明材料�
 ## 开发
 
 ```sh
-uv venv && uv pip install -e . pytest ruff
-.venv/bin/pytest -q && .venv/bin/ruff check .
+uv venv && uv pip install -e . pytest hypothesis ruff mypy==2.4.1
+.venv/bin/pytest -q && .venv/bin/ruff check . && .venv/bin/mypy
+.venv/bin/python scripts/mutation_check.py
+.venv/bin/python scripts/benchmark_adversarial.py
 ```
 
-发版：改 `src/quotegate/__init__.py` 里的 `__version__`，在 `CHANGELOG.md` 加一节，合并，然后推 `v<版本>` 标签。`release.yml` 会核对标签和版本号、跑测试，再用 Trusted Publishing 发到 PyPI。
+发版：改 `src/quotegate/__init__.py` 里的 `__version__`，在 `CHANGELOG.md` 加一节，合并，然后推 `v<版本>` 标签。`release.yml` 会核对标签和版本号、跑测试、在 `SOURCE_DATE_EPOCH` 下校验可复现构建，再用 Trusted Publishing（带构建证明）发到 PyPI。
 
 ## 许可
 
