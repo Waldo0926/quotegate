@@ -194,7 +194,7 @@ def sentence(quote: str, p: Passage, rules: Rules | None = None) -> tuple[int, i
 
 def _one_line(text: str) -> str:
     """A sentence on one line: breaks inside it go, with a space kept only between two latin words."""
-    def join(m: re.Match) -> str:
+    def join(m: re.Match[str]) -> str:
         a, b = m.string[m.start() - 1:m.start()], m.string[m.end():m.end() + 1]
         return " " if a.isascii() and b.isascii() and a.isalnum() and b.isalnum() else ""
     return re.sub(r"\s*\n\s*", join, text).strip()
