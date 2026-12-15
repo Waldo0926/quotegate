@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- CI runs `mypy --strict` on `src/` on every push and pull request. One missing type argument (`re.Match[str]`) fixed, no change in behaviour.
+
 ## 0.2.0 - 2026-12-13
 
 Ported general quote-verification fixes from `Waldo0926/wechat-bot` (`wxbot/rag.py`):

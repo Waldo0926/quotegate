@@ -21,9 +21,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
       - run: uv venv --python ${{ matrix.python }}
-      - run: uv pip install -e . pytest ruff
+      - run: uv pip install -e . pytest ruff mypy==2.4.1
       - run: uv run --no-sync pytest -q
       - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync mypy
 
   package:
     # Build the wheel and import it from a clean environment, as a user would.
